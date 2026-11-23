@@ -44,6 +44,7 @@ app.*.map.json
 
 # Environment and database
 .env
+.env.local
 postgres_data/
 
 # Runtime file storage (not backend/app/core/storage source module)

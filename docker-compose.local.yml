@@ -1,0 +1,97 @@
+# Override exclusivo para desarrollo local. Combinar siempre con docker-compose.yml.
+# No modifica los servicios ni los volúmenes de producción.
+
+# Da a la red creada automáticamente un nombre aislado y estable.
+name: correspondencia-local
+
+x-backend-environment: &backend-environment
+  POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB must be set}
+  POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER must be set}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: "5432"
+  DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+  JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET must be set}
+  JWT_ISSUER: ${JWT_ISSUER:-correspondencia-api-local}
+  JWT_AUDIENCE: ${JWT_AUDIENCE:-correspondencia-web-local}
+  PUBLIC_TRACKING_HMAC_SECRET: ${PUBLIC_TRACKING_HMAC_SECRET:?PUBLIC_TRACKING_HMAC_SECRET must be set}
+  ACCESS_TOKEN_TTL_MINUTES: ${ACCESS_TOKEN_TTL_MINUTES:-15}
+  REFRESH_TOKEN_TTL_DAYS: ${REFRESH_TOKEN_TTL_DAYS:-7}
+  COOKIE_NAME: ${COOKIE_NAME:-refresh_token}
+  COOKIE_PATH: ${COOKIE_PATH:-/auth}
+  COOKIE_SECURE: ${COOKIE_SECURE:-false}
+  COOKIE_SAMESITE: ${COOKIE_SAMESITE:-lax}
+  APP_ENV: development
+  CORS_ALLOW_ORIGINS: ${CORS_ALLOW_ORIGINS:-}
+  CORS_ALLOW_ORIGIN_REGEX: ${CORS_ALLOW_ORIGIN_REGEX:-}
+  CORS_ALLOW_CREDENTIALS: ${CORS_ALLOW_CREDENTIALS:-true}
+  STORAGE_ROOT: /app/storage
+
+services:
+  postgres:
+    container_name: correspondencia_local_postgres
+    # PostgreSQL queda accesible solamente desde la red Compose.
+    ports: !reset []
+    # Compose replaces mounts with the same container destination.
+    volumes:
+      - correspondencia_local_postgres_data:/var/lib/postgresql/data
+
+  migrate:
+    build:
+      context: ./backend
+    image: correspondencia-local-backend:local
+    container_name: correspondencia_local_migrate
+    restart: "no"
+    environment: *backend-environment
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+    command: ["alembic", "upgrade", "head"]
+
+  bootstrap-local-admin:
+    image: correspondencia-local-backend:local
+    container_name: correspondencia_local_bootstrap
+    restart: "no"
+    environment:
+      <<: *backend-environment
+      LOCAL_ADMIN_USERNAME: ${LOCAL_ADMIN_USERNAME:?LOCAL_ADMIN_USERNAME must be set}
+      LOCAL_ADMIN_PASSWORD: ${LOCAL_ADMIN_PASSWORD:?LOCAL_ADMIN_PASSWORD must be set}
+      LOCAL_ADMIN_EMAIL: ${LOCAL_ADMIN_EMAIL:-}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    volumes:
+      - ./backend:/app
+    command: ["python", "scripts/bootstrap_local_admin.py"]
+
+  backend:
+    image: correspondencia-local-backend:local
+    container_name: correspondencia_local_backend
+    ports: !override ["127.0.0.1:${BACKEND_PORT:-8000}:8000"]
+    environment: *backend-environment
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      bootstrap-local-admin:
+        condition: service_completed_successfully
+    # Compose replaces mounts with the same container destination.
+    volumes:
+      - ./backend:/app
+      - correspondencia_local_backend_storage:/app/storage
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+volumes:
+  postgres_data: !reset null
+  backend_storage: !reset null
+  correspondencia_local_postgres_data:
+  correspondencia_local_backend_storage:
