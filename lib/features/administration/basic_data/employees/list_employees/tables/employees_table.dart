@@ -32,6 +32,18 @@ List<AppDataGridColumn<EmployeeAdmin>> employeesTableColumns() {
       mobilePriority: 20,
     ),
     AppDataGridColumn<EmployeeAdmin>(
+      key: 'contract_type',
+      label: 'Contrato',
+      width: 110,
+      value: (item) => switch (item.contractType) {
+        'PLANTA' => 'Planta',
+        'CONSULTOR' => 'Consultor',
+        'EVENTUAL' => 'Eventual',
+        _ => 'Sin especificar',
+      },
+      mobilePriority: 25,
+    ),
+    AppDataGridColumn<EmployeeAdmin>(
       key: 'email',
       label: 'Correo',
       value: (item) => item.email,

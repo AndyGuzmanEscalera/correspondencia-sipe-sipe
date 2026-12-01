@@ -16,6 +16,7 @@ class EmployeesAdminApi {
     bool? isActive = true,
     String? unitId,
     String? positionId,
+    String? contractType,
     bool availableForUser = false,
     String? exceptUserId,
   }) async {
@@ -29,6 +30,7 @@ class EmployeesAdminApi {
         if (isActive == null) 'include_deleted': true,
         if (unitId != null) 'unit_id': unitId,
         if (positionId != null) 'position_id': positionId,
+        if (contractType != null) 'contract_type': contractType,
         if (availableForUser) 'available_for_user': true,
         if (exceptUserId != null && exceptUserId.isNotEmpty)
           'except_user_id': exceptUserId,

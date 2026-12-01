@@ -17,6 +17,7 @@ class EmployeesAdminRepository {
     bool? isActive = true,
     String? unitId,
     String? positionId,
+    String? contractType,
     bool availableForUser = false,
     String? exceptUserId,
   }) {
@@ -29,6 +30,7 @@ class EmployeesAdminRepository {
           isActive: isActive,
           unitId: unitId,
           positionId: positionId,
+          contractType: contractType,
           availableForUser: availableForUser,
           exceptUserId: exceptUserId,
         );

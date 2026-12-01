@@ -182,6 +182,7 @@ class UpsertEmployeesBody extends StatelessWidget {
                 positionId: positionId,
                 email: inherited.email.getValue(),
                 phone: inherited.phone.getValue(),
+                contractType: inherited.contractType.get(),
               );
             } else {
               if (selected == null) return;
@@ -194,6 +195,7 @@ class UpsertEmployeesBody extends StatelessWidget {
                 positionId: positionId,
                 email: inherited.email.getValue(),
                 phone: inherited.phone.getValue(),
+                contractType: inherited.contractType.get(),
               );
             }
           },
@@ -232,6 +234,15 @@ class UpsertEmployeesBody extends StatelessWidget {
                   controller: inherited.phone,
                   label: 'TelÃ©fono (opcional)',
                   inputType: TextInputType.phone,
+                ),
+                AppDropdown<String>(
+                  controller: inherited.contractType,
+                  label: 'Tipo de contrato (opcional)',
+                  items: const [
+                    FormOption(id: 1, text: 'Planta', value: 'PLANTA'),
+                    FormOption(id: 2, text: 'Consultor', value: 'CONSULTOR'),
+                    FormOption(id: 3, text: 'Eventual', value: 'EVENTUAL'),
+                  ],
                 ),
                 AppDropdown<String>(
                   controller: inherited.unit,
