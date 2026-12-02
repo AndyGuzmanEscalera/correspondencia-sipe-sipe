@@ -116,7 +116,7 @@ foreach ($item in @(
 [IO.Directory]::CreateDirectory((Join-Path $target 'web/apache')) | Out-Null
 Copy-Item -LiteralPath (Join-Path $source 'deploy/apache/correspondencia.image.conf') -Destination (Join-Path $target 'web/apache/correspondencia.conf')
 $manifest = [ordered]@{
-    release=$Release; source_sha=$sha; alembic_head='n1b2c3d4e5f6'
+    release=$Release; source_sha=$sha; alembic_head='p1b2c3d4e5f6'
     build_date=[DateTimeOffset]::UtcNow.ToString('o'); status='prepared'
     notes='Flutter compilado en PC; backend runtime compartido; sin publicación ni deploy.'
 }
