@@ -375,6 +375,8 @@ class _FakeEmployeesAdminRepository implements EmployeesAdminRepository {
     bool? isActive,
     String? unitId,
     String? positionId,
+    String? contractType,
+    bool contractTypeUnspecified = false,
     bool availableForUser = false,
     String? exceptUserId,
   }) async {

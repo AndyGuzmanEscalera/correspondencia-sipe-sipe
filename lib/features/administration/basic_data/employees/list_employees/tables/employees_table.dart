@@ -3,6 +3,7 @@ import 'package:correspondencia_sipe_sipe/shared/widgets/data_grid/app_data_grid
 import 'package:correspondencia_sipe_sipe/shared/widgets/data_grid/app_data_grid_column.dart';
 import 'package:correspondencia_sipe_sipe/shared/widgets/data_grid/app_status_badge.dart';
 import 'package:correspondencia_sipe_sipe/shared/widgets/employee_photo_avatar.dart';
+import 'package:flutter/material.dart';
 
 List<AppDataGridColumn<EmployeeAdmin>> employeesTableColumns() {
   return [
