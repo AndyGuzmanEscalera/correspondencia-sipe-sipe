@@ -53,7 +53,7 @@ de proxy propia. La configuracion asume Flutter en `/`, no en un subdirectorio.
 ## Cookie de refresh
 
 El backend mantiene `COOKIE_PATH=/auth`. Apache transforma el atributo Path
-de Set-Cookie a `/api/auth` mediante `ProxyPassReverseCookiePath /auth /api/auth`.
+de Set-Cookie a `/api/auth` mediante `Header always edit Set-Cookie`. La regla conserva el sufijo `/tab/{id}` de las sesiones web.
 El navegador envia la cookie a login/refresh/logout bajo `/api/auth`; Apache
 entrega su valor al backend sin necesidad de cambiar auth. La misma traduccion
 se aplica al Set-Cookie que elimina la cookie en logout. HttpOnly, SameSite y
